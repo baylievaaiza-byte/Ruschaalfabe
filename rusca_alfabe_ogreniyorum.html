@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7557d8">
+<title>Rusça Alfabeyi Öğreniyorum</title>
+<style>
+:root{--purple:#7557d8;--pink:#ff8eae;--ink:#28243b;--muted:#77738b;--paper:#fff;--bg:#f6f3ff;--line:#e9e3fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,#7557d8,#a17ce8);color:white;padding:26px 18px 30px;text-align:center;border-radius:0 0 28px 28px}
+header h1{font-size:clamp(25px,6vw,36px);margin:4px 0 8px}header p{margin:0;opacity:.95;font-size:15px}
+main{max-width:900px;margin:0 auto;padding:18px 14px 40px}
+.tabs{display:flex;gap:10px;margin:0 auto 18px;max-width:420px}.tab{flex:1;border:0;border-radius:14px;padding:13px 10px;font-size:16px;font-weight:750;background:white;color:var(--purple);box-shadow:0 3px 12px #44308012}.tab.active{background:var(--purple);color:white}
+.intro{background:white;border:1px solid var(--line);border-radius:18px;padding:15px 16px;margin-bottom:16px;font-size:14px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px}
+.letter{border:1px solid var(--line);border-radius:17px;background:white;min-height:125px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 10px #4430800a;transition:.15s;color:var(--ink)}
+.letter:active{transform:scale(.97)}.letter.selected{outline:3px solid #b9a5ff;background:#f5f0ff}
+.big{font-size:37px;font-weight:850;line-height:1.05;color:var(--purple)}.emoji{font-size:25px;margin:5px 0}.word{font-weight:750;font-size:14px}.translation{font-size:12px;color:var(--muted);text-align:center}
+.detail{display:none;background:white;border:2px solid #d9ccff;border-radius:22px;padding:18px;margin:18px 0;text-align:center;box-shadow:0 8px 25px #44308012}
+.detail.show{display:block}.detail .hero{font-size:65px}.detail .letterline{font-size:55px;font-weight:900;color:var(--purple);margin:0}.detail h2{margin:4px 0;font-size:25px}.detail p{margin:5px;color:var(--muted)}
+.sound{border:0;background:var(--purple);color:white;border-radius:14px;padding:12px 18px;font-size:16px;font-weight:750;margin:8px 4px;cursor:pointer}
+.sound.secondary{background:#f0eaff;color:var(--purple)}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+#game{display:none;background:white;border-radius:20px;padding:20px;text-align:center;border:1px solid var(--line)}
+#game.show{display:block}#alphabet.hide{display:none}
+.question{font-size:18px;color:var(--muted)}.qword{font-size:30px;font-weight:850;margin:12px}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:420px;margin:16px auto}
+.answer{border:2px solid var(--line);background:#faf8ff;border-radius:15px;padding:16px;font-size:30px;font-weight:850;color:var(--purple);cursor:pointer}
+.answer:disabled{opacity:.7}.feedback{font-weight:800;min-height:28px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
+@media(max-width:420px){.grid{grid-template-columns:repeat(3,1fr);gap:8px}.letter{min-height:116px}.big{font-size:34px}}
+</style>
+</head>
+<body>
+<header>
+  <div style="font-size:34px">🌈 📚</div>
+  <h1>Rusça Alfabeyi Öğreniyorum</h1>
+  <p>Dinle, gör, tekrar et ve eğlenerek öğren!</p>
+</header>
+<main>
+  <div class="tabs">
+    <button class="tab active" id="tabAlphabet" onclick="showTab('alphabet')">🔤 Alfabe</button>
+    <button class="tab" id="tabGame" onclick="showTab('game')">🎮 Oyun</button>
+  </div>
+  <section id="alphabet">
+    <div class="intro"><b>Nasıl kullanılır?</b> Bir harfe dokun. Harfin Rusça okunuşunu, örnek kelimeyi ve Türkçe anlamını gör. 🔊 düğmesine basarak tekrar dinle.</div>
+    <div class="grid" id="letters"></div>
+    <div class="detail" id="detail" aria-live="polite">
+      <div class="hero" id="dEmoji">🍉</div>
+      <div class="letterline" id="dLetter">А а</div>
+      <h2 id="dWord">Арбуз</h2>
+      <p id="dTranslation">Türkçesi: Karpuz</p>
+      <button class="sound" onclick="speakSelected()">🔊 Dinle</button>
+      <button class="sound secondary" onclick="speakWord()">🗣️ Kelimeyi dinle</button>
+      <div class="note" id="dNote">Önce harfi, sonra kelimeyi tekrar et!</div>
+    </div>
+  </section>
+  <section id="game">
+    <h2>🎯 Doğru harfi bul!</h2>
+    <p class="question">Bu Rusça kelime hangi harfle başlıyor?</p>
+    <div class="qword" id="gameWord">Арбуз 🍉</div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="sound" onclick="newQuestion()">Yeni soru ➜</button>
+    <button class="sound secondary" onclick="sayQuestion()">🔊 Kelimeyi dinle</button>
+  </section>
+  <footer>Her gün birkaç harf çalışmak yeterli. 💜</footer>
+</main>
+<script>
+const data = [
+['А','а','Арбуз','Karpuz','🍉'],['Б','б','Банан','Muz','🍌'],['В','в','Вертолёт','Helikopter','🚁'],
+['Г','г','Гриб','Mantar','🍄'],['Д','д','Дом','Ev','🏠'],['Е','е','Енот','Rakun','🦝'],
+['Ё','ё','Ёлка','Yılbaşı ağacı','🎄'],['Ж','ж','Жираф','Zürafa','🦒'],['З','з','Заяц','Tavşan','🐰'],
+['И','и','Индюк','Hindi','🦃'],['Й','й','Йогурт','Yoğurt','🥛'],['К','к','Кот','Kedi','🐱'],
+['Л','л','Лимон','Limon','🍋'],['М','м','Мяч','Top','⚽'],['Н','н','Нос','Burun','👃'],
+['О','о','Облако','Bulut','☁️'],['П','п','Петух','Horoz','🐓'],['Р','р','Рыба','Balık','🐟'],
+['С','с','Солнце','Güneş','☀️'],['Т','т','Торт','Pasta','🎂'],['У','у','Утка','Ördek','🦆'],
+['Ф','ф','Флаг','Bayrak','🚩'],['Х','х','Хлеб','Ekmek','🍞'],['Ц','ц','Цирк','Sirk','🎪'],
+['Ч','ч','Часы','Saat','🕒'],['Ш','ш','Шапка','Şapka','🧢'],['Щ','щ','Щука','Turna balığı','🐟'],
+['Ъ','ъ','Подъезд','Apartman girişi','🏢','Bu işaret kelimenin başında kullanılmaz. Örnekte kelimenin içinde görülür.'],
+['Ы','ы','Сыр','Peynir','🧀','Ы sesi bu kelimenin içinde bulunur; Rusçada kelime başında çok nadirdir.'],
+['Ь','ь','Семья','Aile','👨‍👩‍👧','Yumuşatma işareti tek başına ses çıkarmaz. Örnekte kelimenin içindedir.'],
+['Э','э','Экран','Ekran','📺'],['Ю','ю','Юла','Topaç','🌀'],['Я','я','Яблоко','Elma','🍎']
+];
+let selected = data[0], current = data[0], locked=false;
+const lettersEl=document.getElementById('letters');
+data.forEach((item,i)=>{
+ const b=document.createElement('button');b.className='letter';b.type='button';
+ b.innerHTML=`<span class="big">${item[0]} ${item[1]}</span><span class="emoji">${item[4]}</span><span class="word">${item[2]}</span><span class="translation">${item[3]}</span>`;
+ b.onclick=()=>selectLetter(i,b);lettersEl.appendChild(b);
+});
+function selectLetter(i,button){
+ selected=data[i];document.querySelectorAll('.letter').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');
+ document.getElementById('detail').classList.add('show');
+ document.getElementById('dEmoji').textContent=selected[4];
+ document.getElementById('dLetter').textContent=selected[0]+' '+selected[1];
+ document.getElementById('dWord').textContent=selected[2];
+ document.getElementById('dTranslation').textContent='Türkçesi: '+selected[3];
+ document.getElementById('dNote').textContent=selected[5]||'Önce harfi, sonra kelimeyi tekrar et!';
+ speakSelected();
+}
+function say(text,lang){if(!('speechSynthesis' in window)){alert('Seslendirme bu tarayıcıda desteklenmiyor.');return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=.78;speechSynthesis.speak(u);}
+function speakSelected(){if(selected[0]==='Ъ'||selected[0]==='Ь'){say(selected[0]==='Ъ'?'Твёрдый знак':'Мягкий знак','ru-RU');}else{say(selected[0]+'. '+selected[2],'ru-RU');}}
+function speakWord(){say(selected[2],'ru-RU');}
+function showTab(which){
+ const a=which==='alphabet';document.getElementById('alphabet').classList.toggle('hide',!a);document.getElementById('game').classList.toggle('show',!a);
+ document.getElementById('tabAlphabet').classList.toggle('active',a);document.getElementById('tabGame').classList.toggle('active',!a);
+ if(!a)newQuestion();
+}
+function shuffle(arr){return arr.sort(()=>Math.random()-.5)}
+function newQuestion(){
+ locked=false;current=data[Math.floor(Math.random()*data.length)];
+ // Use words that start with the target letter, except signs and Ы which are explained separately.
+ if(['Ъ','Ь','Ы'].includes(current[0])) current=data[Math.floor(Math.random()*29)];
+ document.getElementById('gameWord').textContent=current[2]+' '+current[4];
+ document.getElementById('feedback').textContent='';
+ const wrong=shuffle(data.filter(x=>x[0]!==current[0]&&!['Ъ','Ь'].includes(x[0]))).slice(0,3);
+ const choices=shuffle([current,...wrong]);
+ const box=document.getElementById('answers');box.innerHTML='';
+ choices.forEach(x=>{const b=document.createElement('button');b.className='answer';b.textContent=x[0];b.onclick=()=>checkAnswer(x,b);box.appendChild(b);});
+}
+function checkAnswer(choice,button){
+ if(locked)return;locked=true;
+ const ok=choice[0]===current[0];document.getElementById('feedback').textContent=ok?'Harika! Doğru cevap! 🎉':'Tekrar deneyelim! Doğru harf: '+current[0];
+ document.querySelectorAll('.answer').forEach(b=>b.disabled=true);
+ if(ok)say('Молодец! '+current[2],'ru-RU');
+}
+function sayQuestion(){say(current[2],'ru-RU');}
+newQuestion();
+</script>
+</body>
+</html>
